@@ -1,0 +1,2 @@
+# Channel Lab Pages v0.4
+Static channel planning workspace. Open index.html through HTTPS. Includes batch local plans, CSV import/export, manual YouTube provisioning and optional session-only Google OAuth read access. No credentials or tokens are stored by the site. For OAuth enable YouTube Data API v3 and register the Pages origin as Authorized JavaScript origin. Forget removes local session access; revoke the app grant in Google Account settings if desired. No automated channel creation. The existing Node app remains separate.
