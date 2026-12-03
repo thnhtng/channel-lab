@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {newTasks,transition,eligibleAt,csvCell} from '../docs/permissions-core.js';
+const c={id:'UC'+'a'.repeat(22),title:'Test fixture'};
+test('bulk plans validate and deduplicate',()=>{const a=newTasks([c,c],'A@example.com','studio:Manager',[]);assert.equal(a.length,1);assert.equal(a[0].email,'a@example.com');assert.equal(newTasks([c],'a@example.com','studio:Manager',a).length,0);assert.throws(()=>newTasks([c],'invalid','studio:Manager',[]))});
+test('primary ownership tracks minimum seven days and explicit states',()=>{const now=Date.parse('2026-12-01T00:00:00Z');let t=newTasks([c],'a@example.com','brand:Primary Owner',[],now)[0];assert.throws(()=>transition(t,'done',now));t=transition(t,'invited',now);t=transition(t,'accepted',now,new Date(now).toISOString());assert.equal(eligibleAt(t),now+7*86400000);assert.throws(()=>transition(t,'done',now+6*86400000));assert.equal(transition(t,'done',now+7*86400000).status,'done')});
+test('CSV formula protection',()=>assert.equal(csvCell('=1+1'),'"\'=1+1"'));
