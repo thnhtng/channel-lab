@@ -22,8 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check docs/live.js && node --check docs/permissions.js && node --check docs/permissions-core.js
-      - run: node --test test/permissions.test.mjs
+      - run: node --check docs/live.js && node --check docs/permissions.js && node --check docs/permissions-core.js && node --check docs/creator.js && node --check docs/creator-core.js
+      - run: node --test test/permissions.test.mjs test/creator.test.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
