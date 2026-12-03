@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {validateDraft,nextOffset,draftIdeas} from '../studio.mjs';
+test('requires explicit disclosures and valid visibility',()=>{const base={title:'Original video',description:'',privacy:'private',madeForKids:false,synthetic:false};assert.equal(validateDraft(base).privacy,'private');assert.throws(()=>validateDraft({...base,synthetic:undefined}));assert.throws(()=>validateDraft({...base,privacy:'unknown'}));assert.throws(()=>validateDraft({...base,due:'nonsense'}))});
+test('resumable byte offsets',()=>{assert.equal(nextOffset(null,100),0);assert.equal(nextOffset('bytes=0-49',100),50);assert.throws(()=>nextOffset('bytes=0-100',100))});
+test('template content is not represented as AI',()=>{assert.equal(draftIdeas({topic:'Ocean',format:'documentary'}).mode,'template');assert.throws(()=>draftIdeas({}))});

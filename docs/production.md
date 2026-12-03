@@ -1,0 +1,3 @@
+# Production boundary
+
+The current server is single-user and loopback-only. Do not expose it on the public internet or deploy directly to Cloud Run. The Dockerfile packages the source for development; loopback inside a container requires an explicit secure local networking setup. Production requires login, per-user tenant authorization, PostgreSQL, durable queue locking, encrypted tokens using a managed key, HTTPS callback URLs, secret management, storage cleanup, compliance review and monitoring. No cloud resources have been provisioned. Google OAuth credentials and real-channel consent are external prerequisites. Do not shard API projects to evade quota.
