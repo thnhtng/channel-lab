@@ -1,0 +1,15 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm,readFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {randomBytes} from 'node:crypto';
+const dir=await mkdtemp(path.join(tmpdir(),'channel-lab-test-'));
+process.env.CHANNEL_LAB_DATA_DIR=dir;process.env.PORT='18765';delete process.env.GOOGLE_CLIENT_ID;delete process.env.GOOGLE_CLIENT_SECRET;
+const {server,seal,unseal,reportDates}=await import('../server.mjs');
+await new Promise(resolve=>server.listen(18765,'127.0.0.1',resolve));
+const origin='http://127.0.0.1:18765';
+test('encrypted vault round trip and tamper rejection',()=>{const k=randomBytes(32),obj={secret:'never expose'};const b=seal(obj,k);assert.deepEqual(unseal(b,k),obj);assert.equal(b.includes(Buffer.from(obj.secret)),false);b[14]^=1;assert.throws(()=>unseal(b,k))});
+test('30 completed UTC dates',()=>assert.deepEqual(reportDates(new Date('2026-12-03T11:00:00Z')),{startDate:'2026-11-03',endDate:'2026-12-02'}));
+test('pages, safe mock defaults, CSRF, invalid callback and absent credentials',async()=>{let r=await fetch(origin+'/');assert.equal(r.status,200);assert.match(await r.text(),/Live YouTube connections/);r=await fetch(origin+'/live');assert.equal(r.status,200);r=await fetch(origin+'/api/status');const cookie=r.headers.get('set-cookie').split(';')[0],s=await r.json();assert.equal(s.configured,false);assert.deepEqual(s.channels,[]);assert.equal(JSON.stringify(s).includes('refresh_token'),false);r=await fetch(origin+'/api/connect',{method:'POST',headers:{Cookie:cookie}});assert.equal(r.status,403);r=await fetch(origin+'/api/connect',{method:'POST',headers:{Cookie:cookie,Origin:origin,'X-CSRF-Token':s.csrf}});assert.equal(r.status,400);r=await fetch(origin+'/oauth/callback?state=invalid',{headers:{Cookie:cookie}});assert.equal(r.status,403);r=await fetch(origin+'/.data/vault.key');assert.equal(r.status,404);r=await fetch(origin+'/live.js');assert.match(r.headers.get('content-type'),/javascript/)});
+test.after(async()=>{await new Promise(resolve=>server.close(resolve));await rm(dir,{recursive:true,force:true})});
